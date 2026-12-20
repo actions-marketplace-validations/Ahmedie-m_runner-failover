@@ -42,6 +42,9 @@ on:
 
 jobs:
   probe:
+    # Named as a question: when GitHub refuses this job (billing or quota) it shows a red X, which here means "no".
+    # GitHub Actions has no allowed-to-fail job state, and a refused job never starts, so it cannot be shown otherwise.
+    name: GitHub-hosted available?
     if: inputs.github != ''
     runs-on: ubuntu-latest
     # A refused probe must not fail the caller's jobs; the local check below takes over.
@@ -59,6 +62,7 @@ jobs:
           token: ${{ secrets.RUNNER_STATUS_TOKEN }}
 
   local:
+    name: Use own machine
     # No answer from the probe (not run, or refused): choose among your machines, on one of them.
     needs: probe
     if: always() && needs.probe.outputs.labels == '' && inputs.machines != ''

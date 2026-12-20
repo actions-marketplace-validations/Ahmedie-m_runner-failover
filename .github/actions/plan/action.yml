@@ -63,3 +63,12 @@ runs:
           if (usable.length === 0) return fail('GitHub refused the job and no machines are listed');
           core.setOutput('runners', JSON.stringify(usable));
           core.setOutput('first', JSON.stringify(usable[0]));
+          // Say why this runner was chosen, so a red X on the refused probe reads as expected, not as a failure.
+          const chosen = [usable[0]].flat().join(', ');
+          const why = env.GITHUB_HOSTED === 'available'
+            ? `GitHub-hosted runners are available; the jobs run on: ${chosen}.`
+            : hosted.length > 0
+              ? `GitHub did not start the GitHub-hosted check (usually billing or quota), so the jobs run on your machine: ${chosen}. The red X on "GitHub-hosted available?" is expected and does not fail the run.`
+              : `Only your machines are listed; the jobs run on: ${chosen}.`;
+          if (env.GITHUB_HOSTED === 'unavailable' && hosted.length > 0) core.notice(why, { title: 'runner-failover' });
+          await core.summary.addRaw(`runner-failover: ${why}`, true).write();

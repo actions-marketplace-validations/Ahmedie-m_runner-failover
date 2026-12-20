@@ -156,9 +156,10 @@ queue time. GitHub cancels a self-hosted job after 24 hours in the queue
 ([Actions limits](https://docs.github.com/en/actions/reference/limits)). Keep at least one machine online, for
 example started at logon or as a service, and check the run if CI looks stuck.
 
-**Why is there a failed `probe` job in a run that worked?** The probe is how a refusal is detected: when GitHub
-refuses it, it shows as failed, and the local check takes over. Look at the `local` job and your own jobs to see
-whether the run itself passed.
+**Why is there a red X on "GitHub-hosted available?" in a run that worked?** That job is how a refusal is detected:
+when GitHub refuses it (billing or quota), the red X means "no", and "Use own machine" takes over. GitHub Actions
+has no allowed-to-fail state for jobs, and a refused job never starts, so it cannot show as anything else. The run
+does not fail because of it; a notice and the run summary say which runner was used and why.
 
 **Can I use it in a public repository?** Use self-hosted runners only in private repositories. GitHub recommends
 against them on public ones, where a fork's pull request could run code on your machine.

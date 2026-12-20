@@ -6,10 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
 ### Changed
 
+- The runner check's jobs are named "GitHub-hosted available?" (was `probe`) and "Use own machine" (was `local`),
+  so a refused probe's red X reads as "no"; after a refusal a notice and the run summary say which runner was used
+  and why. Job ids and outputs are unchanged; the check names in the Actions UI change, so update any required
+  status checks that named `runner / probe` or `runner / local`.
 - README: what happens when GitHub refuses a job and every machine is offline (the run waits up to GitHub's
-  24-hour queue limit), why a refused `probe` job shows as failed, and two Windows setup steps outside a job's scripts
+  24-hour queue limit), why a refused "GitHub-hosted available?" job shows a red X, and two Windows setup steps outside a job's scripts
   (LF line endings, calling Git for Windows' bash by path).
 - Author and copyright name: Ahmed Abdelhalim (was the GitHub handle).
 
@@ -27,5 +33,6 @@ First public release.
   and Windows (PowerShell 7) scripts for the other operating systems.
 - Tests for the adaptation on Linux, macOS and Windows, and end-to-end tests for each setup.
 
-[Unreleased]: https://github.com/Ahmedie-m/runner-failover/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Ahmedie-m/runner-failover/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Ahmedie-m/runner-failover/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Ahmedie-m/runner-failover/releases/tag/v0.1.0
