@@ -49,7 +49,12 @@ jobs:
 | `github` | A GitHub-hosted runner label, for example `ubuntu-latest`. Leave it out to use only your machines. |
 | `machines` | Your self-hosted runners, in order, one per line. Each line is one machine: its exact labels, separated by commas (`self-hosted` is added for you). |
 | `first` | `github` (default) or `machines`: which side is tried first. |
-| `RUNNER_STATUS_TOKEN` (secret, optional) | Pass it with `secrets: inherit`. A fine-grained token with read access to the repository's administration; offline machines are then skipped instead of waiting. |
+| `RUNNER_STATUS_TOKEN` (secret, optional) | A fine-grained token with read access to the repository's administration; offline machines are then skipped instead of waiting. Pass it by name, below. If it expires, the run goes on without it and shows a warning. |
+
+```yaml
+    secrets:
+      RUNNER_STATUS_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+```
 
 Output `labels`: the chosen runner, for `runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}`.
 
@@ -169,8 +174,9 @@ repository, and one machine can host several. In an organization one runner can 
 
 ## Test
 
-`bash tests/linux-scripts.test.sh` and `pwsh -File tests/windows-scripts.test.ps1` test the adaptation on the machine
-they run on. CI runs them on Linux, macOS and Windows, and checks each setup end to end.
+`node --test tests/plan.test.mjs` tests how the runner is chosen. `bash tests/linux-scripts.test.sh` and
+`pwsh -File tests/windows-scripts.test.ps1` test the adaptation on the machine they run on. CI runs these on Linux,
+macOS and Windows, and one job on the GitHub-hosted runner that runner-failover picked.
 
 ## Contributing
 

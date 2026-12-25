@@ -1,7 +1,9 @@
-# Keeps the pinned action versions up to date with weekly pull requests.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Pinned by hand, see runner-failover.yml.
+      - dependency-name: "Ahmedie-m/runner-failover*"

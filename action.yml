@@ -14,9 +14,8 @@ runs:
     - if: inputs.written_for != 'portable' && inputs.written_for != 'linux' && inputs.written_for != 'windows'
       shell: bash
       run: "echo 'runner-failover: written_for must be portable, linux or windows' && exit 1"
-    # Windows: Git for Windows ships bash and the GNU tools (sed, grep, find, coreutils). Its bin folder goes first on
-    # PATH because plain "bash" can resolve to WSL. cmd, not PowerShell: the default execution policy can refuse the
-    # script GitHub writes for a PowerShell step. No labels or goto: cmd misreads them with LF line endings.
+    # Plain "bash" can resolve to WSL, so Git for Windows' bin folder goes first on PATH. In cmd, because the default
+    # execution policy can refuse a PowerShell step, and without goto, which cmd misreads with LF line endings.
     - if: runner.os == 'Windows'
       shell: cmd
       run: |
@@ -29,7 +28,7 @@ runs:
         if not exist "%GITROOT%\bin\bash.exe" (echo runner-failover: bash.exe not found above %GITEXE% & exit /b 1)
         echo %GITROOT%\bin>> "%GITHUB_PATH%"
         git config --global core.longpaths true
-    # macOS: GNU tools from Homebrew replace the BSD ones, so Linux flags (sed -i, readlink -f, date -d) just work.
+    # The BSD tools of macOS refuse GNU flags such as sed -i, readlink -f and date -d.
     - if: runner.os == 'macOS' && inputs.written_for == 'linux'
       shell: bash
       run: |
@@ -37,21 +36,17 @@ runs:
         for formula in coreutils gnu-sed findutils grep; do
           echo "$(brew --prefix "$formula")/libexec/gnubin" >> "$GITHUB_PATH"
         done
-    # The few things GNU tools do not cover (package installs, sudo, python3, services) are in adapt/linux-caveats.sh.
     - if: inputs.written_for == 'linux' && runner.os != 'Linux'
       shell: bash
       run: |
         path="$GITHUB_ACTION_PATH/adapt/linux-caveats.sh"
         if command -v cygpath >/dev/null 2>&1; then path="$(cygpath -u "$path")"; fi
         echo "BASH_ENV=$path" >> "$GITHUB_ENV"
-    # Windows scripts: PowerShell 7 (pwsh) runs them on every OS; adapt/windows-caveats.ps1 restores the Windows aliases and
-    # environment variables that Linux and macOS lack.
     - if: inputs.written_for == 'windows'
       shell: bash
       run: |
         command -v pwsh >/dev/null 2>&1 || { echo "runner-failover: install PowerShell 7 (pwsh) on this runner"; exit 1; }
-        # Set on every OS so pwsh steps can always start with: . $env:RUNNER_FAILOVER_PS_CAVEATS
-        # (on Windows it changes nothing: it only fills in what is missing).
+        # Also on Windows, where it changes nothing, so that the same step works on every OS.
         path="$GITHUB_ACTION_PATH/adapt/windows-caveats.ps1"
         if command -v cygpath >/dev/null 2>&1; then path="$(cygpath -w "$path")"; fi
         echo "RUNNER_FAILOVER_PS_CAVEATS=$path" >> "$GITHUB_ENV"

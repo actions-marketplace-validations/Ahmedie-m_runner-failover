@@ -1,19 +1,4 @@
-# runner-failover: picks one runner for every job in a workflow: GitHub-hosted, your own machines, or both in the order you choose.
-#
-#   jobs:
-#     runner:
-#       uses: Ahmedie-m/runner-failover/.github/workflows/runner-failover.yml@v0
-#       secrets: inherit           # optional: passes RUNNER_STATUS_TOKEN to skip offline machines
-#       with:
-#         github: ubuntu-latest
-#         machines: Windows
-#     build:
-#       needs: runner
-#       runs-on: ${{ fromJSON(needs.runner.outputs.labels) }}
-#
-# With `github` set, a probe job asks GitHub for a hosted runner; if GitHub starts it, the first runner in order that
-# can run wins. If GitHub refuses it (billing or quota), or `github` is not set, the check runs on one of your own
-# machines instead, at no Actions cost, and picks the first machine (with a token, the first online one).
+# After a change to the plan action, push it and put its commit in both places below (tests/plan.test.mjs checks this).
 name: runner-failover
 
 on:
@@ -42,19 +27,17 @@ on:
 
 jobs:
   probe:
-    # Named as a question: when GitHub refuses this job (billing or quota) it shows a red X, which here means "no".
-    # GitHub Actions has no allowed-to-fail job state, and a refused job never starts, so it cannot be shown otherwise.
+    # A question, because a refusal always shows as a red X: GitHub has no allowed-to-fail state for jobs.
     name: GitHub-hosted available?
     if: inputs.github != ''
     runs-on: ubuntu-latest
-    # A refused probe must not fail the caller's jobs; the local check below takes over.
     continue-on-error: true
     timeout-minutes: 2
     outputs:
       labels: ${{ steps.plan.outputs.first }}
     steps:
       - id: plan
-        uses: Ahmedie-m/runner-failover/.github/actions/plan@v0
+        uses: Ahmedie-m/runner-failover/.github/actions/plan@b26451a1293b8353338e7e5d0f98211481c82ed8
         with:
           github: ${{ inputs.github }}
           machines: ${{ inputs.machines }}
@@ -63,7 +46,6 @@ jobs:
 
   local:
     name: Use own machine
-    # No answer from the probe (not run, or refused): choose among your machines, on one of them.
     needs: probe
     if: always() && needs.probe.outputs.labels == '' && inputs.machines != ''
     runs-on: self-hosted
@@ -72,7 +54,7 @@ jobs:
       labels: ${{ steps.plan.outputs.first }}
     steps:
       - id: plan
-        uses: Ahmedie-m/runner-failover/.github/actions/plan@v0
+        uses: Ahmedie-m/runner-failover/.github/actions/plan@b26451a1293b8353338e7e5d0f98211481c82ed8
         with:
           github: ${{ inputs.github }}
           machines: ${{ inputs.machines }}

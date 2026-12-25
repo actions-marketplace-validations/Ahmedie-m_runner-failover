@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Tests written_for linux on the OS it runs on, after the setup action: bash tests/linux-scripts.test.sh
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 case "$(uname -s)" in Darwin) os=macos ;; MINGW* | MSYS* | CYGWIN*) os=windows ;; *) os=linux ;; esac

@@ -26,7 +26,7 @@ outputs:
 runs:
   using: composite
   steps:
-    # github-script runs on the Node.js bundled with every runner, so this works on any OS with nothing installed.
+    # github-script uses the Node.js bundled with every runner, so nothing has to be installed.
     - id: plan
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
@@ -51,19 +51,21 @@ runs:
           if (runners.length > 3) return fail('at most three runners in total');
           let usable = env.GITHUB_HOSTED === 'unavailable' ? machines : runners;
           if (env.STATUS_TOKEN) {
-            // A machine counts when an online runner carries all of its labels (case-insensitive).
-            const client = getOctokit(env.STATUS_TOKEN);
-            const all = await client.paginate(client.rest.actions.listSelfHostedRunnersForRepo,
-              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
-            const online = all.filter((r) => r.status === 'online').map((r) => r.labels.map((l) => l.name.toLowerCase()));
-            const isOnline = (labels) => online.some((have) => labels.every((l) => have.includes(l.toLowerCase())));
-            usable = usable.filter((r) => !machines.includes(r) || isOnline(r));
+            try {
+              const client = getOctokit(env.STATUS_TOKEN);
+              const all = await client.paginate(client.rest.actions.listSelfHostedRunnersForRepo,
+                { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
+              const online = all.filter((r) => r.status === 'online').map((r) => r.labels.map((l) => l.name.toLowerCase()));
+              const isOnline = (labels) => online.some((have) => labels.every((l) => have.includes(l.toLowerCase())));
+              usable = usable.filter((r) => !machines.includes(r) || isOnline(r));
+            } catch (error) {
+              core.warning(`runner-failover: RUNNER_STATUS_TOKEN could not read this repository's self-hosted runners (${error.message}), so offline machines are not skipped. Renew the token or remove it.`);
+            }
           }
           if (usable.length === 0) usable = env.GITHUB_HOSTED === 'unavailable' ? machines.slice(0, 1) : runners.slice(0, 1);
           if (usable.length === 0) return fail('GitHub refused the job and no machines are listed');
           core.setOutput('runners', JSON.stringify(usable));
           core.setOutput('first', JSON.stringify(usable[0]));
-          // Say why this runner was chosen, so a red X on the refused probe reads as expected, not as a failure.
           const chosen = [usable[0]].flat().join(', ');
           const why = env.GITHUB_HOSTED === 'available'
             ? `GitHub-hosted runners are available; the jobs run on: ${chosen}.`

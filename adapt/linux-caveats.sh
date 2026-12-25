@@ -1,6 +1,5 @@
 # shellcheck shell=bash
-# Loaded into every bash step on macOS and Windows when written_for is linux. GNU tools already cover ordinary
-# commands; this only covers what differs between operating systems themselves. Works with bash 3.2.
+# Loaded into every bash step on macOS and Windows for written_for: linux. Must work with bash 3.2, which macOS ships.
 # RUNNER_FAILOVER_DRY_RUN=1 prints package installs instead of running them.
 
 _rf_install() {
@@ -14,7 +13,6 @@ _rf_install() {
   if [ "${RUNNER_FAILOVER_DRY_RUN:-}" = 1 ]; then echo "$pm install $*"; else "$pm" install "$@"; fi
 }
 
-# apt-get install maps to the machine's package manager; housekeeping subcommands do nothing.
 apt-get() {
   local sub="" pkgs=() arg
   for arg in "$@"; do
@@ -31,15 +29,13 @@ apt-get() {
 }
 apt() { apt-get "$@"; }
 
-# Linux system services have no equivalent; fail clearly instead of half-working.
 systemctl() { echo "runner-failover: 'systemctl' has no translation" >&2; return 127; }
 service() { echo "runner-failover: 'service' has no translation" >&2; return 127; }
 
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
-    # A Windows runner already runs with the runner's rights; there is no sudo.
     command -v sudo >/dev/null 2>&1 || sudo() { "$@"; }
-    # python3 is often missing or a Microsoft Store stub on Windows, while python works.
+    # On Windows python3 is often a stub that opens the Microsoft Store.
     if ! command python3 --version >/dev/null 2>&1 && command -v python >/dev/null 2>&1; then
       python3() { python "$@"; }
     fi ;;

@@ -12,5 +12,5 @@ Security fixes go into the latest release and the moving `v0` tag.
 ## Using self-hosted runners safely
 
 Use self-hosted runners only in private repositories, or make sure pull requests from forks can never reach them
-(this repository's own workflows skip self-hosted machines for fork pull requests). GitHub's guidance:
+(this repository's own workflows use GitHub-hosted runners only). GitHub's guidance:
 [Security hardening for self-hosted runners](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).

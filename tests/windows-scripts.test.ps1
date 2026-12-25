@@ -1,4 +1,3 @@
-# Tests written_for windows on the OS it runs on: pwsh -NoProfile -File tests/windows-scripts.test.ps1
 $ErrorActionPreference = 'Stop'
 if (-not $IsWindows) { . (Join-Path $PSScriptRoot '../adapt/windows-caveats.ps1') }
 $fails = 0
